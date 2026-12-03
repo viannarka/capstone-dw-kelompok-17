@@ -58,8 +58,8 @@ Bronze (data/raw/)
 ## Temuan Utama
 
 - **Koreksi Label Katalog (K-009):** Seri `var847` tercatat berkode SDG `11.1.1` di katalog awal, namun judul berkas mentahnya adalah *Sanitasi Layak* sehingga dikoreksi ke `6.2.1` dan dijaga oleh aturan validasi otomatis.
-- **Pergeseran Definisi & Cakupan (K-012, K-013, K-017, K-019):** Lonjakan pada air layak (`var845`, 2010→2021), sanitasi layak (`var847`, 2019), dan cuci tangan (`var1273`, 2016 Susenas MKP vs 2017 KOR Maret) merupakan patahan definisi/instrumen resmi, bukan galat input. Pada grid lengkap 38 provinsi, sel kosong dibedakan menjadi `belum_ada` (413 sel), `batas_lama` (30 sel), `tidak_diterbitkan` (8 sel), dan `missing` murni (2 sel pada `var2749` Papua Pegunungan).
-- **Pemilihan Seri Kanonik Gold (K-011, K-031):** Untuk konsep sanitasi aman di panel Gold, `var2179` dipilih sebagai seri kanonik karena memuat rincian perkotaan (`URBAN`), perdesaan (`RURAL`), serta gabungan (`total`) dan lengkap untuk 38 provinsi.
+- **Pergeseran Definisi & Cakupan (K-017, K-018, K-019):** Lonjakan pada air layak (`var845`, 2010→2021), sanitasi layak (`var847`, 2019), dan cuci tangan (`var1273`, 2016 Susenas MKP vs 2017 KOR Maret) merupakan patahan definisi/instrumen resmi, bukan galat input. Pada grid lengkap 38 provinsi, sel kosong dibedakan menjadi `belum_ada` (413 sel), `batas_lama` (30 sel), `tidak_diterbitkan` (8 sel), dan `missing` murni (2 sel pada `var2749` Papua Pegunungan).
+- **Pemilihan Seri Kanonik Gold (K-024, K-031):** Untuk konsep sanitasi aman di panel Gold, `var2179` dipilih sebagai seri kanonik karena memuat rincian perkotaan (`URBAN`), perdesaan (`RURAL`), serta gabungan (`total`) dengan cakupan 34 provinsi pada 2020–2023 dan 38 provinsi pada 2024–2025.
 - **Rekonsiliasi Nasional (K-021, K-034):** Dari **144** baris rekonsiliasi, **53** baris berpasangan (median selisih bertanda **-0,0218 poin persentase**), **77** baris hanya terbit di satu sisi, dan **14** baris merupakan konteks pendanaan (`SDGODAWS`, satuan juta USD konstan 2024). Selisih BPS vs WHO/WDI terutama disebabkan perbedaan satuan analisis (rumah tangga vs penduduk) dan syarat waktu tempuh air pada tangga layanan *basic*.
 - **Validasi Menyeluruh (K-023, K-035):** Seluruh **14 aturan keras** pada Silver dan Gold/rekonsiliasi berstatus **LOLOS**, dengan **1 aturan peringatan** (`kota_tidak_lebih_rendah` pada 4 observasi empiris `var2179`).
 
@@ -112,7 +112,7 @@ AI_LOG.md                  catatan penggunaan alat AI dan verifikasi tim
 | **Ayu Andriani** | `124450058` | Ekstraksi dan Lineage | Penjaga Data dan Evaluasi |
 | **Salavi Naharani** | `124450090` | Profil dan Pembersihan | Analisis Utama |
 | **Asri Meilani** | `124450010` | Transformasi Data dan Pembentukan Panel | Integrator |
-| **Abdul Hakim MT** | `124450057` | Validasi dan Dokumentasi | Penjaga Data dan Evaluasi |
+| **Abdul Hakim MT** | `124450057` | Validasi dan Dokumentasi | Reproduksi dan Demo |
 
 ---
 

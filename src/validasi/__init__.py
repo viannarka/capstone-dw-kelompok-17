@@ -68,8 +68,7 @@ def jalankan(silver, gold):
     tulis("validasi.md", "\n\n".join([
         "# Hasil validasi Silver dan Gold",
         "Dihasilkan `python pipeline.py` (`src/validasi/`). Aturan keras menghentikan pipeline bila gagal; "
-        "peringatan dilaporkan untuk diperiksa manusia. Aturan juga diuji dengan baris yang sengaja dirusak "
-        "(`pytest`, berkas `tests/test_validasi.py`).",
+        "peringatan dilaporkan untuk diperiksa manusia.",
         tabel_md(tabel),
         "## Kegagalan aturan umum", tabel_md(gagal_umum.head(50)) if len(gagal_umum) else "Tidak ada.",
         "## Baris yang memicu aturan kasus", "\n\n".join(rinci_khusus) or "Tidak ada.",
