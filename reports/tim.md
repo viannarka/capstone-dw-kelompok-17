@@ -1,10 +1,8 @@
 # Laporan tim — Nexora, kasus 17 Air minum dan sanitasi
 
-Status: draf akhir Sprint 2. Angka dapat ditarik ulang dari `data/silver/silver.parquet`, `data/gold/`, `reports/`, dan `log-keputusan.csv` (id K-001 s.d. K-035).
-
 ## Ringkasan
 
-Kasus ini menyatukan enam seri tingkat provinsi BPS untuk lima konsep (air layak, air aman, sanitasi layak, sanitasi aman, dan cuci tangan) dengan dua seri pembanding World Bank WDI dan tiga seri WHO GHO. Dataset Silver pertama berhasil dibentuk dengan 3.242 baris dari 11 seri indikator. Panel pengamatan terpanjang mencakup periode 1993–2025, menghadirkan tantangan berlapis: ketidaksesuaian label kode SDG katalog dengan isi berkas, pergeseran definisi di tengah seri waktu, daerah yang tidak dicacah atau hanya dicacah di ibu kota provinsi, pemekaran wilayah sejak 1999, serta keberadaan dua tabel BPS dengan angka yang sama.
+Tim Nexora menelusuri akses air minum, sanitasi, dan fasilitas cuci tangan di Indonesia selama 1993–2025. Silver memuat 3.242 observasi dari enam seri BPS, dua seri World Bank WDI, dan tiga seri WHO GHO. Temuan kualitas data yang menentukan pembentukan panel adalah kesamaan nilai dua seri sanitasi aman BPS pada wilayah dan tahun yang beririsan. Gold memakai `var2179` karena periode terbitnya lebih panjang dan rincian perkotaan serta perdesaannya tersedia (K-024).
 
 ## Data dan lineage
 
@@ -13,7 +11,9 @@ Sebanyak 22 berkas mentah digunakan:
 - WDI snapshot 20 Oktober 2026: 1 data JSON dan 3 metadata JSON.
 - WHO GHO snapshot 20 Oktober 2026: 3 CSV dan 2 metadata JSON.
 
-Seluruh berkas diproses melalui pembaca modular di `src/ekstraksi/` (menghasilkan 6.382 baris mentah pada berkas data). Setiap baris di Silver mempertahankan provenans ketat melalui kolom `_berkas_raw` dan `_sha256_raw` yang diverifikasi terhadap `MANIFEST.csv`.
+Pembaca di `src/ekstraksi/` mengisi `_berkas_raw` dengan jalur berkas sumber relatif terhadap `data/raw/`. Fungsi `sha256_raw(jalur)` mengambil sidik SHA-256 untuk jalur itu dari `MANIFEST.csv` dan pembaca menyimpannya di `_sha256_raw`. Pipeline memeriksa isi berkas terhadap manifest. Saat membentuk observasi baku, Silver menyalin kedua kolom tersebut dari baris hasil ekstraksi.
+
+Contohnya, observasi cuci tangan Aceh tahun 2016 (`var1273`, rincian total) bernilai 54,39%. Jalur sumbernya adalah `bps/2026-10-17/json/sdg6_cuci_tangan.json`. Pada halaman pertama JSON, kunci `1100127301160` dalam `datacontent` menyimpan nilai yang sama. Sidik SHA-256 lengkap dan penguraian kunci tersedia di [kamus data](../docs/data-dictionary.md#contoh-penelusuran-satu-baris).
 
 ### Penyimpanan Silver dan Gold (Sprint 2, tugas #24)
 
@@ -33,22 +33,20 @@ Panel panjang membawa seri asal dan lineage. Penanda anomali hanya berlaku pada 
 
 ## Masalah data dan penanganannya
 
-| Masalah | Bukti | Keputusan | Baris terdampak | Log |
-|---|---|---|---|---|
-| Kode SDG katalog tertukar | `var847`: judul sanitasi layak, katalog 11.1.1 | Dikoreksi ke 6.2.1; dijaga aturan validasi tujuan SDG vs nama berkas | 1.036 | K-009 |
-| Kode tahun beda panjang | daftar `tahun` BPS: 2 digit (1993–1999) dan 3 digit (2000+) | Pemotong kunci datacontent mencoba semua kombinasi panjang yang sah | 6.382 mentah | K-001 / K-003 |
-| Provinsi tidak dicacah | Susenas 2000 (NAD, Maluku, Maluku Utara) & 2001 (NAD) di `var.def` a, b | Diklasifikasikan sebagai `tidak_diterbitkan` per provinsi, bukan missing biasa | 8 sel | K-017 |
-| Cakupan hanya ibu kota | `var.def` c tahun 2002 (NAD, Maluku, Maluku Utara, Papua) | Ditandai sebagai `cakupan_parsial` | 6 calon | K-012 |
-| Definisi berganti | `var.def` d air layak 2011, sanitasi layak 2019, `var.note` cuci tangan 2016 | Ditandai sebagai `patahan_seri` / `patahan_definisi`, bukan outlier | 52 calon | K-013 / K-019 |
-| Dua tabel sanitasi aman | `var2749` identik dengan `var2179` rincian gabungan | Keduanya disimpan di Silver; dijaga aturan validasi | 0 | K-011 |
-| Missing murni | Papua Pegunungan di `var2749` (2024–2025) | Tidak diimputasi di Silver; Gold akan memakai `var2179` yang lengkap | 2 sel | K-018 |
-| Pemekaran wilayah | Pemekaran sejak 1999 (9 provinsi baru sampai Papua 2024) | Grid lengkap 38 provinsi: 413 `belum_ada`, 30 `batas_lama`, 26 `patahan_wilayah` | 469 sel | K-017 |
-| Perbedaan struktural | IQR berulang di ujung distribusi | Ditandai perbedaan struktural, nilai asli dipertahankan | 7 provinsi | K-005 |
-| Calon anomali statistik | IQR tiga arah (antarwilayah, antarperiode, dalam provinsi) | 266 outlier ditandai tanpa modifikasi nilai | 403 calon | K-002–K-007, K-019 |
-| Satuan bantuan pembangunan | odata WHO: Juta USD konstan 2024 | Satuan baku `juta_usd_konstan_2024`, bukan persen | 14 baris | K-014 |
-| Sumber ganda BPS | Nilai CSV identik dengan JSON | JSON ditetapkan sebagai sumber utama Silver | 3.058 baris | K-020 |
+Jumlah berikut memakai satuan sesuai tahap pemeriksaan. Sel kosong dihitung pada grid wilayah dan tahun. Penanda anomali dihitung pada baris panel Gold panjang.
 
-Tidak ditemukan galat input (0 baris di luar rentang sah atau salah ketik desimal).
+| Masalah | Jumlah dan bukti | Keputusan | Alternatif yang ditolak | ID log |
+|---|---|---|---|---|
+| Kode SDG sanitasi layak | 1.036 baris Silver untuk `var847` | Gunakan 6.2.1 sesuai judul dan isi tabel BPS | Mempertahankan kode katalog 11.1.1 | K-009 |
+| Format kunci JSON BPS | 3.058 observasi BPS di Silver melewati pembaca JSON | Uraikan komponen kunci menggunakan panjang kode yang ada di kamus setiap halaman | Memotong pada posisi tetap | Belum ada ID khusus. Implementasi di [fungsi potong_kunci](../src/ekstraksi/bps.py) |
+| Wilayah dan tahun kosong | 453 sel grid, termasuk 413 wilayah belum terbentuk, 30 pada batas wilayah lama, 8 tidak diterbitkan dan 2 missing | Pisahkan penyebab kekosongan. Pertahankan dua sel Papua Pegunungan yang kosong pada `var2749` tahun 2024–2025 | Menyamakan semua kekosongan atau menginterpolasi nilai Papua Pegunungan | K-017, K-018 |
+| Cakupan dan patahan seri | Gold memuat 6 baris `cakupan_parsial`, 52 `patahan_seri` dan 8 `patahan_wilayah` | Pertahankan nilai beserta penanda agar perbandingan memperhitungkan perubahan cakupan, definisi atau wilayah | Mengubah lonjakan atau menghilangkan penanda ketika membentuk Gold | K-019, K-025 |
+| Outlier dan perbedaan struktural | Gold memuat 264 baris `outlier` dan 69 `perbedaan_struktural` | Simpan nilai asli dan hasil klasifikasi IQR | Menghapus atau mengoreksi nilai hanya karena melewati batas IQR | K-002–K-007, K-019 |
+| Dua seri sanitasi aman untuk konsep yang sama | 74 baris provinsi `var2749` tidak terpilih untuk Gold | Pakai `var2179` di panel dan pertahankan kedua seri di Silver | Memasukkan kedua seri ke sel panel atau memilih seri yang lebih pendek | K-024 |
+| Kunci observasi ganda | 0 baris kembar pada kunci Silver yang diperiksa | Periksa keunikan kunci dan prioritaskan snapshot terbaru bila terdapat beberapa rilis | Menggabungkan baris sembarang atau membiarkan kunci kembar | K-020, K-023 |
+| Satuan bantuan pembangunan | 14 baris Silver untuk `SDGODAWS` | Simpan dalam juta USD konstan 2024 dan tampilkan sebagai konteks pendanaan | Memperlakukan nilai sebagai persen akses layanan | K-014, K-028 |
+
+Untuk memeriksa hitungan observasi, kelompokkan [Silver](../data/silver/silver.parquet) menurut `seri_kode` atau `sumber`. Untuk jumlah penanda, hitung frekuensi `flag_anomali` di [panel Gold panjang](../data/gold/gold_provinsi.parquet). Jumlah sel kosong dan baris seri yang tidak terpilih tercatat pada kolom `dampak_baris` di [log keputusan](../log-keputusan.csv).
 
 ## Integrasi dan rekonsiliasi
 
@@ -96,19 +94,26 @@ for pasangan, awal, akhir in [("P2", 2000, 2010), ("P2", 2021, 2024),
     print(pasangan, awal, akhir, nilai.agg(["size", "min", "median", "max"]).to_dict())
 ```
 
-## Validasi, penyimpanan, dan reproduksibilitas
+## Validasi dan reproduksibilitas
 
-### Pilihan basis data dan pemuatan SQL (Tahap 5)
-Dataset Silver dimuat ke **DuckDB** (`data/gold/gudang.duckdb`) menggunakan DDL relasional di `src/gold/silver.sql` melalui skrip `src/gold/muat_sql.py`. Sebanyak 3.242 baris berhasil termuat.
-- **Alasan pemilihan DuckDB:** Berkas tunggal embedded tanpa dependensi server, eksekusi kueri analitik (OLAP/agregasi/pivot) sangat cepat, dan dukungan membaca Parquet langsung.
-- **Perbandingan Tabel Relasional vs Dokumen JSON mentah:** Dokumen JSON mentah (hierarki bertingkat) cocok sebagai arsip lapis Bronze untuk mempertahankan metadata asli. Sebaliknya, tabel SQL relasional di Silver/Gold memecah observasi ke kolom baku (`wilayah_kode`, `periode`, `rincian`, `nilai`) dengan *primary key*, *foreign key* ke katalog seri, dan *CHECK constraint* sebagai lapis validasi integritas data terakhir. Rincian selengkapnya ada di `reports/basis-data.md`.
+Pipeline menjalankan 15 aturan. Keempat belas aturan keras lolos, termasuk pemeriksaan kunci panel, satuan per indikator, penelusuran Gold ke Silver dan kategori rekonsiliasi. Aturan `kota_tidak_lebih_rendah` memberi peringatan pada empat pasangan provinsi dan tahun. Pada keempat kasus itu, persentase sanitasi aman perkotaan berada di bawah perdesaan. Penelusuran menunjukkan nilai perkotaan, perdesaan dan total di Gold cocok dengan Silver. Tim mempertahankan nilai sumber sesuai K-023. [Hasil pemeriksaan per aturan](validasi.md)
 
-### Validasi dan reproduksi
-Sebanyak 15 aturan validasi berjalan melalui pipeline. Sebanyak 14 aturan lolos. Aturan `kota_tidak_lebih_rendah` memberi peringatan pada empat baris dengan sanitasi aman perkotaan lebih rendah daripada perdesaan. Rincian hasil dan tindak lanjut dapat diperiksa di [laporan validasi](validasi.md). Seluruh alur dapat direproduksi ulang dari data mentah melalui perintah tunggal:
-```powershell
+### Cara menjalankan ulang
+
+```bash
+git clone https://github.com/viannarka/capstone-dw-kelompok-17.git && cd capstone-dw-kelompok-17
+python -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\activate
+pip install -r requirements.txt
+python unduh_data.py --kasus 17
 python pipeline.py
+python -m src.common.skema data/silver/silver.parquet
 ```
-Pada uji klon bersih commit `e2e7a0c` di Windows dengan Python 3.13.7, `python pipeline.py` selesai dalam 22,81 detik.
+
+Pada uji klon bersih commit `e2e7a0c` di Windows dengan Python 3.13.7, perintah `python pipeline.py` selesai dalam 22,81 detik. Pemeriksaan skema Silver menghasilkan status **LOLOS** untuk 3.242 baris, 11 seri, 39 wilayah dan 10 berkas sumber observasi.
+
+### Keterbatasan
+
+Perbandingan nasional masih dipengaruhi perbedaan penyebut antara rumah tangga BPS dan penduduk WHO/WDI, serta perubahan definisi layanan. Tabel rekonsiliasi mempertahankan periode tanpa pasangan. Evaluasi vintage memakai snapshot yang tersedia untuk kasus ini. Laporan ini belum mengukur revisi sepanjang arsip rilis WDI maupun membandingkan kinerja pandas dan DuckDB.
 
 ## Pembagian kerja
 
