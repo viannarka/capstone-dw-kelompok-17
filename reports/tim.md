@@ -38,7 +38,7 @@ Jumlah berikut memakai satuan sesuai tahap pemeriksaan. Sel kosong dihitung pada
 | Masalah | Jumlah dan bukti | Keputusan | Alternatif yang ditolak | ID log |
 |---|---|---|---|---|
 | Kode SDG sanitasi layak | 1.036 baris Silver untuk `var847` | Gunakan 6.2.1 sesuai judul dan isi tabel BPS | Mempertahankan kode katalog 11.1.1 | K-009 |
-| Format kunci JSON BPS | 3.058 observasi BPS di Silver melewati pembaca JSON | Uraikan komponen kunci menggunakan panjang kode yang ada di kamus setiap halaman | Memotong pada posisi tetap | Belum ada ID khusus. Implementasi di [fungsi potong_kunci](../src/ekstraksi/bps.py) |
+| Format kunci JSON BPS | 3.058 observasi BPS di Silver melewati pembaca JSON | Uraikan komponen kunci menggunakan panjang kode yang ada di kamus setiap halaman | Memotong pada posisi tetap | K-036 ([fungsi potong_kunci](../src/ekstraksi/bps.py)) |
 | Wilayah dan tahun kosong | 453 sel grid, termasuk 413 wilayah belum terbentuk, 30 pada batas wilayah lama, 8 tidak diterbitkan dan 2 missing | Pisahkan penyebab kekosongan. Pertahankan dua sel Papua Pegunungan yang kosong pada `var2749` tahun 2024–2025 | Menyamakan semua kekosongan atau menginterpolasi nilai Papua Pegunungan | K-017, K-018 |
 | Cakupan dan patahan seri | Gold memuat 6 baris `cakupan_parsial`, 52 `patahan_seri` dan 8 `patahan_wilayah` | Pertahankan nilai beserta penanda agar perbandingan memperhitungkan perubahan cakupan, definisi atau wilayah | Mengubah lonjakan atau menghilangkan penanda ketika membentuk Gold | K-019, K-025 |
 | Outlier dan perbedaan struktural | Gold memuat 264 baris `outlier` dan 69 `perbedaan_struktural` | Simpan nilai asli dan hasil klasifikasi IQR | Menghapus atau mengoreksi nilai hanya karena melewati batas IQR | K-002–K-007, K-019 |
@@ -109,7 +109,7 @@ python pipeline.py
 python -m src.common.skema data/silver/silver.parquet
 ```
 
-Pada uji klon bersih commit `e2e7a0c` di Windows dengan Python 3.13.7, perintah `python pipeline.py` selesai dalam 22,81 detik. Pemeriksaan skema Silver menghasilkan status **LOLOS** untuk 3.242 baris, 11 seri, 39 wilayah dan 10 berkas sumber observasi.
+Pada uji klon bersih commit `4f402b9` di Windows dengan Python 3.13.7, perintah `python pipeline.py` selesai dalam 11,17 detik. Pemeriksaan skema Silver menghasilkan status **LOLOS** untuk 3.242 baris, 11 seri, 39 wilayah dan 10 berkas sumber observasi.
 
 ### Keterbatasan
 
