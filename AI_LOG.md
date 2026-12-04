@@ -1,4 +1,4 @@
-# AI_LOG — <Nama tim>
+# AI_LOG — Tim Nexora
 
 Satu baris per pemakaian AI yang bermakna (ChatGPT, Claude, Copilot, Bravais, dan sejenisnya).
 Ringkas dan jujur; transkrip penuh tidak diminta. Yang dinilai bukan "pakai AI atau tidak",
@@ -6,7 +6,6 @@ melainkan "mengerti atau tidak" — isi kolom terakhir dengan apa yang Anda ubah
 
 | Tanggal | Siapa (NIM) | Alat | Untuk apa | Apa yang diubah dari keluarannya |
 |---|---|---|---|---|
-| 2026-11-03 | 12345678 | Copilot | kerangka DataLoader | ganti normalisasi, tambah seed worker |
 | 2026-11-19 | 124450021 | Codex | Menyelaraskan ekstraksi, profil dan audit metadata Sprint 1 dengan acuan dosen | Pemeriksaan otomatis membandingkan hitungan tiap berkas, sel kandidat IQR, ketersediaan pembanding serta satuan dan kode SDG. |
 | 2026-11-19 | 124450021 | Codex | Memisahkan keluaran ekstraksi menurut struktur repo kunci | Profil dan audit membaca tabel per sumber. Perbandingan dilakukan pada 22 berkas dan pada hasil laporan sebelum dan sesudah perubahan. |
 | 2026-11-19 | 124450021 | Codex | Memeriksa pekerjaan terhadap folder k17-air-sanitasi/sprint-1 | Alasan IQR dan penanda berulang dihitung per sel pada laporan profil. Audit mengambil judul WHO dari CSV observasi dan memeriksa tahun dasar SDGODAWS di katalog OData. |
@@ -31,3 +30,5 @@ melainkan "mengerti atau tidak" — isi kolom terakhir dengan apa yang Anda ubah
 | 2026-11-24 | 124450010 | Antigravity | Tahap 4: pembentukan & verifikasi panel Gold (`gold_provinsi.parquet` & `panel_provinsi_tahunan.parquet`) dan pencatatan `K-031` | Menjalankan skrip verifikasi keunikan kunci panel panjang (`2.893` baris) dan panel lebar (`1.035` baris), memeriksa keseragaman satuan `persen` pada 5 seri kanonik, mencocokkan 100% lineage nilai dan `_sha256_raw` Gold ke Silver, dan memperbarui `results/124450010/metrics.json`. |
 | 2026-11-27 | 124450010 | Antigravity | Tugas Integrator Sprint 2 (#28) dan penyiapan bukti verifikasi panel Gold versi `main` (#21) | Meninjau dan menyinkronkan penggabungan PR #28–#38 ke `main`, memeriksa bahwa `src/common/` dan `unduh_data.py` tidak berubah, menjalankan `python pipeline.py` langsung pada `main` (`9fe96a6`), dan menguji kesamaan penuh ke-6 berkas Parquet terhadap commit `HEAD`. |
 | 2026-12-04 | 124450010 | Antigravity | Penyusunan laporan individu (`reports/individu/124450010.md`) sesuai templat dan pelengkapan `AI_LOG.md` | Menarik ulang seluruh angka bukti langsung dari `data/silver/silver.parquet`, `data/gold/gold_provinsi.parquet`, `data/gold/panel_provinsi_tahunan.parquet`, `results/124450010/metrics.json`, dan `log-keputusan.csv`, serta menyelaraskan perintah reproduksi dengan `README.md`. |
+| 2026-12-03 | 124450021 | Codex | Audit kesiapan Sprint 3 dan koreksi dokumentasi | Meminta koreksi rujukan keputusan dan cakupan seri. Setelah mengecek cakupan tugas Sprint 3, saya meminta penjelasan terpisah tentang perubahan tambahan pada laporan tim. |
+| 2026-12-04 | 124450021 | Codex | Melengkapi laporan tim dan bukti laporan individu | Saya memprioritaskan laporan tim sambil mengoordinasikan laporan anggota. Pada pembaruan akhir, angka SQL dan rekonsiliasi dihitung ulang dan contoh perintah penulisan metrik diganti dengan pemeriksaan baca saja. |
